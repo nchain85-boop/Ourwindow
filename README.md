@@ -19,15 +19,24 @@ npm run dev           # terminal 2 – Vite proxies /api to the sync server
 
 ## Deploy
 
-### Option A — one server for app + sync (recommended for China)
-On any VPS reachable from both countries (e.g. Hong Kong, Singapore, Tokyo, or an Alibaba/Tencent Cloud region):
+### Option A — your own VPS (recommended for China)
+Use a small Ubuntu/Debian server reachable from both countries. Hong Kong, Singapore or Tokyo regions work well and need no ICP licence (a server *inside* mainland China requires an ICP-filed domain).
 
-```bash
-npm ci && npm run build
-PORT=8787 DATA_DIR=/var/lib/ourwindow npm run sync-server
-```
+1. Point a domain (or subdomain) at the server's IP with an `A` record, and open ports 80 and 443.
+2. On the server:
 
-Put it behind HTTPS (Caddy/nginx). PWAs and service workers need HTTPS. Room data is stored in `DATA_DIR/rooms.json`.
+   ```bash
+   sudo git clone -b claude/ourwindow-pwa-couples-944yy7 https://github.com/nchain85-boop/Ourwindow.git /opt/ourwindow
+   cd /opt/ourwindow
+   sudo DOMAIN=ourwindow.example.com ./deploy/install.sh
+   ```
+
+   (For a private repo, `git clone` will ask for your GitHub username and a personal access token.)
+
+This installs Node.js 22 and Caddy (automatic HTTPS), builds the app, and runs it with the PIN sync server as the `ourwindow` systemd service. Room data is kept in `/var/lib/ourwindow/rooms.json`.
+
+- Update after new commits: `cd /opt/ourwindow && sudo ./deploy/update.sh`
+- Logs: `journalctl -u ourwindow -f`
 
 ### Option B — static hosting only
 `npm run build` and upload `dist/` to any static host. Without a sync server the app works fully offline on each phone, and plans and the reunion can be sent as **share links** (e.g. over WeChat). To add live sync later, run the sync server elsewhere and either set `VITE_SYNC_URL=https://your-sync-host` at build time or enter it under *Settings → Advanced*. Set `ALLOW_ORIGIN` on the server to your app's origin.

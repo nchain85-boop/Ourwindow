@@ -3,7 +3,7 @@
 //
 //   npm run build && npm run sync-server      → serves the app + /api on one port
 //
-// Env: PORT (8787), DATA_DIR (./data), ALLOW_ORIGIN (*), STATIC_DIR (./dist)
+// Env: PORT (8787), HOST (0.0.0.0), DATA_DIR (./data), ALLOW_ORIGIN (*), STATIC_DIR (./dist)
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, renameSync, createReadStream } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -12,6 +12,7 @@ import { canonical, emptyDoc, isValidPin, mergeDocs } from '../src/lib/merge.js'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT) || 8787;
+const HOST = process.env.HOST || '0.0.0.0';
 const DATA_DIR = resolve(process.env.DATA_DIR || join(ROOT, 'data'));
 const STATIC_DIR = resolve(process.env.STATIC_DIR || join(ROOT, 'dist'));
 const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || '*';
@@ -139,6 +140,6 @@ const server = createServer(async (req, res) => {
   return send(res, 405, { error: 'method not allowed' });
 });
 
-server.listen(PORT, () => {
-  console.log(`OurWindow sync server on http://localhost:${PORT}  (data: ${DB_FILE})`);
+server.listen(PORT, HOST, () => {
+  console.log(`OurWindow sync server on http://${HOST}:${PORT}  (data: ${DB_FILE})`);
 });
