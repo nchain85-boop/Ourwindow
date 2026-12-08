@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, Loader2, Moon, Settings, Sun, Sunrise, Sunset } from 'lucide-react';
+import { Cloud, CloudOff, Loader2, Moon, Settings, Share2, Sun, Sunrise, Sunset } from 'lucide-react';
 import { STATUS_META, effectiveStatus } from '../lib/status.js';
 import { ZONES, formatDate, formatRelative, formatTime, getZoneAbbr, getZonedParts, hoursAhead, isUkSummerTime } from '../lib/time.js';
 import { Segmented } from './ui.jsx';
@@ -44,7 +44,7 @@ function ClockCard({ zoneId, now, name, isMe, status }) {
   );
 }
 
-const SYNC_ICON = { online: Cloud, syncing: Loader2, offline: CloudOff, local: CloudOff };
+const SYNC_ICON = { online: Cloud, syncing: Loader2, offline: CloudOff, local: CloudOff, noserver: Share2 };
 
 export default function DualClockHeader({ now, me, doc, settings, sync, onSetStatus, onOpenSettings }) {
   const ahead = hoursAhead(now);
@@ -57,7 +57,7 @@ export default function DualClockHeader({ now, me, doc, settings, sync, onSetSta
     <header className="sticky top-0 z-30 -mx-4 bg-night-950/85 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-lg">
       <div className="mb-3 flex items-center justify-between">
         <h1 className="flex items-center gap-2 text-lg font-bold tracking-tight text-white">
-          <img src="/icon.svg" alt="" className="h-7 w-7" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7" />
           OurWindow
         </h1>
         <button
@@ -67,7 +67,7 @@ export default function DualClockHeader({ now, me, doc, settings, sync, onSetSta
           aria-label="Room and settings"
         >
           <SyncIcon size={14} className={`${sync.state === 'syncing' ? 'animate-spin' : ''} ${sync.state === 'online' ? 'text-emerald-300' : 'text-white/50'}`} />
-          <span>{sync.state === 'online' ? 'Synced' : sync.state === 'syncing' ? 'Syncing' : sync.state === 'offline' ? 'Offline' : 'No room'}</span>
+          <span>{sync.state === 'online' ? 'Synced' : sync.state === 'syncing' ? 'Syncing' : sync.state === 'offline' ? 'Offline' : sync.state === 'noserver' ? 'Link mode' : 'No room'}</span>
           <Settings size={16} />
         </button>
       </div>

@@ -51,6 +51,7 @@ export function useRoom() {
   // ---- network sync -------------------------------------------------------
   const pin = profile.pin;
   const base = syncBase(profile.serverUrl);
+  const hasCustomServer = Boolean((profile.serverUrl || import.meta.env.VITE_SYNC_URL || '').trim());
   const inFlight = useRef(false);
 
   const syncNow = useCallback(async () => {
@@ -67,7 +68,15 @@ export function useRoom() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(docRef.current),
       });
-      if (!res.ok) throw new Error(res.status === 404 ? 'No sync server here' : `Server error ${res.status}`);
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      if (!res.ok || !isJson) {
+        // Static hosts (e.g. GitHub Pages) have no /api: fall back to share-link mode quietly.
+        if (!hasCustomServer && (res.status === 404 || res.status === 405 || !isJson)) {
+          setSync({ state: 'noserver', lastSync: null, error: null });
+          return;
+        }
+        throw new Error(`Server error ${res.status}`);
+      }
       applyDoc(await res.json());
       setSync({ state: 'online', lastSync: Date.now(), error: null });
     } catch (e) {
@@ -75,7 +84,7 @@ export function useRoom() {
     } finally {
       inFlight.current = false;
     }
-  }, [pin, base, applyDoc]);
+  }, [pin, base, hasCustomServer, applyDoc]);
 
   // push shortly after any local change
   const docKey = canonical(doc);

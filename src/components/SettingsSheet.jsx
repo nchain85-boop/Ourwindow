@@ -109,6 +109,10 @@ export default function SettingsSheet({ open, onClose, profile, settings, sync, 
                     <span className="flex items-center gap-1 text-emerald-300">
                       <Cloud size={14} /> Live sync on
                     </span>
+                  ) : sync.state === 'noserver' ? (
+                    <span className="flex items-center gap-1 text-white/60">
+                      <Share2 size={14} /> Link mode — no sync server on this site
+                    </span>
                   ) : (
                     <span className="flex items-center gap-1 text-white/50">
                       <CloudOff size={14} /> {sync.state === 'syncing' ? 'Connecting…' : `Sync server unreachable${sync.error ? ` (${sync.error})` : ''}`}

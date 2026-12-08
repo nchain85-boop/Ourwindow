@@ -38,10 +38,19 @@ This installs Node.js 22 and Caddy (automatic HTTPS), builds the app, and runs i
 - Update after new commits: `cd /opt/ourwindow && sudo ./deploy/update.sh`
 - Logs: `journalctl -u ourwindow -f`
 
-### Option B — static hosting only
-`npm run build` and upload `dist/` to any static host. Without a sync server the app works fully offline on each phone, and plans and the reunion can be sent as **share links** (e.g. over WeChat). To add live sync later, run the sync server elsewhere and either set `VITE_SYNC_URL=https://your-sync-host` at build time or enter it under *Settings → Advanced*. Set `ALLOW_ORIGIN` on the server to your app's origin.
+### Option B — GitHub Pages (free, automatic)
+`.github/workflows/deploy-pages.yml` builds and publishes the app on every push.
 
-> Pick a host that is reachable from mainland China. Many popular free hosts (Vercel, Netlify, GitHub Pages, Cloudflare) are slow or blocked there.
+1. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Push a commit (or run the workflow from the **Actions** tab).
+3. The app appears at `https://nchain85-boop.github.io/Ourwindow/`.
+
+GitHub Pages has no server, so the app runs in **link mode**: everything works on each phone, and plans and the reunion are sent as share links (e.g. over WeChat). For live PIN sync, run the sync server somewhere (Option A), set `ALLOW_ORIGIN=https://nchain85-boop.github.io` on it, and add its URL as an Actions variable named `VITE_SYNC_URL` (Settings → Secrets and variables → Actions → Variables).
+
+> `github.io` is often slow or unreachable in mainland China without a VPN. Option A is more reliable there.
+
+### Option C — any other static host
+`npm run build` and upload `dist/`. Set `VITE_BASE=/sub/path/` if it isn't served from the domain root.
 
 ## Privacy note
 The 6-digit PIN is a convenience code, not strong authentication. Anyone who learns it can read and edit the room. The server rate-limits requests to slow down guessing.
