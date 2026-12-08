@@ -1,97 +1,169 @@
-import { Cloud, CloudOff, Loader2, Moon, Settings, Share2, Sun, Sunrise, Sunset } from 'lucide-react';
+import { Cloud, CloudOff, Heart, Loader2, Settings, Share2 } from 'lucide-react';
+import { skyFor } from '../lib/sky.js';
 import { STATUS_META, effectiveStatus } from '../lib/status.js';
-import { ZONES, formatDate, formatRelative, formatTime, getZoneAbbr, getZonedParts, hoursAhead, isUkSummerTime } from '../lib/time.js';
+import { ZONES, formatDate, formatRelative, formatTime, getZoneAbbr, getZonedParts, hoursAhead, isUkSummerTime, other } from '../lib/time.js';
 import { Segmented } from './ui.jsx';
 
-function SkyIcon({ hour }) {
-  if (hour >= 5 && hour < 8) return <Sunrise size={16} className="text-orange-300" />;
-  if (hour >= 8 && hour < 17) return <Sun size={16} className="text-gold-300" />;
-  if (hour >= 17 && hour < 20) return <Sunset size={16} className="text-rose-300" />;
-  return <Moon size={16} className="text-indigo-300" />;
-}
+// Fixed star field (percent positions) so stars don't jump on re-render.
+const STARS = [
+  [18, 22, 1.5], [30, 12, 1], [44, 28, 2], [62, 16, 1.5], [74, 30, 1], [84, 20, 2], [24, 40, 1], [56, 40, 1.5], [70, 48, 1], [38, 52, 1],
+];
 
-function ClockCard({ zoneId, now, name, isMe, status }) {
+function Window({ zoneId, now, name, isMe, status }) {
   const zone = ZONES[zoneId];
-  const { hour } = getZonedParts(now, zone.tz);
+  const sky = skyFor(now, zone.tz);
   const meta = STATUS_META[status.status];
-  const time = formatTime(now, zone.tz, { seconds: true });
-  const [hm, sec] = [time.slice(0, 5), time.slice(6)];
+  const ink = sky.bright ? 'text-[#2c2340]' : 'text-white';
+  const time = formatTime(now, zone.tz);
+
   return (
-    <div className={`relative overflow-hidden rounded-3xl p-3.5 ring-1 ${isMe ? 'bg-white/10 ring-gold-400/40' : 'bg-white/5 ring-white/10'}`}>
-      <div className="flex items-center justify-between gap-1 text-xs text-white/60">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span aria-hidden>{zone.flag}</span>
-          <span className="truncate font-medium text-white/80">{name || zone.city}</span>
-        </span>
-        <SkyIcon hour={hour} />
+    <figure className="min-w-0">
+      <div
+        className="relative aspect-[4/5] overflow-hidden rounded-b-[1.6rem] rounded-t-[999px] border-[5px] border-card shadow-lift"
+        style={{ background: `linear-gradient(to bottom, ${sky.top}, ${sky.bottom})` }}
+      >
+        {sky.night &&
+          STARS.map(([x, y, r], i) => (
+            <span
+              key={i}
+              className="absolute animate-twinkle rounded-full bg-white"
+              style={{ left: `${x}%`, top: `${y}%`, width: r * 2, height: r * 2, animationDelay: `${i * 0.37}s` }}
+            />
+          ))}
+        {/* sun or moon */}
+        <span
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-1000"
+          style={{
+            left: `${sky.orb.x}%`,
+            top: `${sky.orb.y}%`,
+            width: sky.isDay ? 30 : 22,
+            height: sky.isDay ? 30 : 22,
+            background: sky.isDay ? 'radial-gradient(circle, #fff6c9 0%, #ffd36b 55%, #ffb04a 100%)' : '#fbf3dc',
+            boxShadow: sky.isDay ? '0 0 30px 10px rgb(255 205 110 / 0.55)' : 'inset -7px -2px 0 0 #d9cfae, 0 0 18px 4px rgb(255 248 220 / 0.35)',
+          }}
+        />
+        {/* window mullions */}
+        <span className="absolute left-1/2 top-0 h-[52%] w-[3px] -translate-x-1/2 bg-card/60" />
+        <span className="absolute inset-x-0 top-[38%] h-[3px] bg-card/60" />
+        <span className="absolute inset-x-0 top-[52%] h-[3px] bg-card/60" />
+        <div className={`absolute inset-x-0 bottom-0 px-3 pb-2.5 pt-6 text-center ${ink}`}>
+          <div className="font-serif text-[2.4rem] leading-none tabular-nums tracking-tight drop-shadow-sm">{time}</div>
+          <div className="mt-1 text-[11px] font-medium opacity-80">
+            {zone.flag} {zone.city}
+          </div>
+        </div>
+        {isMe && (
+          <span className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-card/85 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose">
+            you
+          </span>
+        )}
       </div>
-      <div className="mt-1 flex items-baseline gap-1 font-semibold tabular-nums text-white" aria-live="off">
-        <span className="text-4xl leading-none tracking-tight">{hm}</span>
-        <span className="text-sm text-white/40">{sec}</span>
-      </div>
-      <div className="mt-1 flex items-center justify-between text-xs text-white/50">
-        <span>{formatDate(now, zone.tz)}</span>
-        <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white/70">{getZoneAbbr(now, zone.tz)}</span>
-      </div>
-      <div className={`mt-2.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium ring-1 ${meta.chip}`} title={status.guessed ? 'Guessed from usual awake hours' : status.at ? `Set ${formatRelative(new Date(status.at), now)}` : ''}>
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot} ${status.status === 'free' && !status.guessed ? 'animate-pulse' : ''}`} />
-        <span className="truncate">
-          {status.guessed ? `Probably ${meta.short.toLowerCase()}` : meta.label}
-        </span>
-      </div>
-      {isMe && <span className="absolute right-3 top-9 rounded-full bg-gold-400/20 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-gold-200">You</span>}
-    </div>
+      <figcaption className="mt-2.5 px-1 text-center">
+        <div className="truncate font-serif text-lg leading-tight text-ink">{name || zone.country}</div>
+        <div className="mt-0.5 text-xs text-ink/50">
+          {formatDate(now, zone.tz)} · {getZoneAbbr(now, zone.tz)}
+        </div>
+        <div
+          className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${meta.chip}`}
+          title={status.guessed ? 'Guessed from usual awake hours' : status.at ? `Set ${formatRelative(new Date(status.at), now)}` : ''}
+        >
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot} ${status.status === 'free' && !status.guessed ? 'animate-pulse' : ''}`} />
+          <span className="truncate">{status.guessed ? `probably ${meta.short}` : meta.label}</span>
+        </div>
+      </figcaption>
+    </figure>
   );
 }
 
-const SYNC_ICON = { online: Cloud, syncing: Loader2, offline: CloudOff, local: CloudOff, noserver: Share2 };
+function greeting(hour) {
+  if (hour < 5) return 'Still up';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+const SYNC = {
+  online: { icon: Cloud, label: 'Together' },
+  syncing: { icon: Loader2, label: 'Syncing' },
+  offline: { icon: CloudOff, label: 'Offline' },
+  noserver: { icon: Share2, label: 'Link mode' },
+  local: { icon: Heart, label: 'Pair up' },
+};
 
 export default function DualClockHeader({ now, me, doc, settings, sync, onSetStatus, onOpenSettings }) {
   const ahead = hoursAhead(now);
   const summer = isUkSummerTime(now);
+  const self = me ?? 'uk';
+  const partner = other(self);
   const myStatus = me ? effectiveStatus(me, doc, settings, now) : null;
-  const SyncIcon = SYNC_ICON[sync.state];
-  const order = me === 'cn' ? ['cn', 'uk'] : ['uk', 'cn'];
+  const partnerStatus = effectiveStatus(partner, doc, settings, now);
+  const partnerName = settings.names[partner] || 'your love';
+  const myName = settings.names[self];
+  const { hour } = getZonedParts(now, ZONES[self].tz);
+  const s = SYNC[sync.state];
+
+  const partnerLine = {
+    free: `${partnerName} is free right now 💕`,
+    busy: `${partnerName} is busy at the moment`,
+    sleeping: `${partnerName} is fast asleep 💤`,
+  }[partnerStatus.status];
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 bg-night-950/85 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-lg">
-      <div className="mb-3 flex items-center justify-between">
-        <h1 className="flex items-center gap-2 text-lg font-bold tracking-tight text-white">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7" />
+    <>
+      <div className="sticky top-0 z-30 -mx-4 flex items-center justify-between bg-paper/80 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md">
+        <span className="flex items-center gap-2 font-serif text-lg text-ink">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7 rounded-lg" />
           OurWindow
-        </h1>
+        </span>
         <button
           type="button"
           onClick={onOpenSettings}
-          className="flex items-center gap-2 rounded-full bg-white/5 py-1.5 pl-3 pr-2 text-xs text-white/70 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-3 pr-2 text-xs font-medium text-ink/70 shadow-soft hover:text-ink"
           aria-label="Room and settings"
         >
-          <SyncIcon size={14} className={`${sync.state === 'syncing' ? 'animate-spin' : ''} ${sync.state === 'online' ? 'text-emerald-300' : 'text-white/50'}`} />
-          <span>{sync.state === 'online' ? 'Synced' : sync.state === 'syncing' ? 'Syncing' : sync.state === 'offline' ? 'Offline' : sync.state === 'noserver' ? 'Link mode' : 'No room'}</span>
-          <Settings size={16} />
+          <s.icon size={13} className={`${sync.state === 'syncing' ? 'animate-spin' : ''} ${sync.state === 'online' ? 'text-leaf' : 'text-rose'}`} />
+          {s.label}
+          <Settings size={15} className="ml-0.5 text-ink/40" />
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {order.map((id) => (
-          <ClockCard key={id} zoneId={id} now={now} name={settings.names[id]} isMe={me === id} status={effectiveStatus(id, doc, settings, now)} />
-        ))}
-      </div>
+      <header className="pt-3">
+        <p className="font-serif text-[1.7rem] leading-tight text-ink">
+          {greeting(hour)}
+          {myName ? `, ${myName}` : ''}
+        </p>
+        <p className="mt-1 text-sm text-ink/60">
+          It’s {formatTime(now, ZONES[partner].tz)} in {ZONES[partner].city} — {partnerStatus.guessed ? `${partnerName} is probably ${STATUS_META[partnerStatus.status].short}` : partnerLine}
+        </p>
 
-      <p className="mt-2 text-center text-xs text-white/50">
-        China is <span className="font-semibold text-white/80">{ahead} hours ahead</span> · UK on{' '}
-        {summer ? 'BST (summer time)' : 'GMT (winter time)'}
-      </p>
+        <div className="relative mt-5 grid grid-cols-2 gap-5">
+          {[self, partner].map((id) => (
+            <Window key={id} zoneId={id} now={now} name={settings.names[id]} isMe={me === id} status={effectiveStatus(id, doc, settings, now)} />
+          ))}
+          <div className="pointer-events-none absolute left-1/2 top-[36%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-card shadow-lift">
+              <Heart size={18} className="animate-beat fill-rose text-rose" />
+            </span>
+            <span className="mt-1 rounded-full bg-card px-2 py-0.5 text-[10px] font-semibold text-ink/70 shadow-soft">{ahead}h apart</span>
+          </div>
+        </div>
 
-      {me && (
-        <Segmented
-          className="mt-2"
-          size="sm"
-          value={myStatus.guessed ? null : myStatus.status}
-          onChange={onSetStatus}
-          options={Object.entries(STATUS_META).map(([value, m]) => ({ value, label: m.label, icon: m.icon, activeClass: m.active }))}
-        />
-      )}
-    </header>
+        <p className="mt-3 text-center text-xs text-ink/45">
+          China is {ahead} hours ahead · UK on {summer ? 'BST, summer time' : 'GMT, winter time'}
+        </p>
+
+        {me && (
+          <div className="mt-4">
+            <p className="mb-1.5 text-center text-xs font-medium text-ink/55">How are you right now?</p>
+            <Segmented
+              size="sm"
+              value={myStatus.guessed ? null : myStatus.status}
+              onChange={onSetStatus}
+              options={Object.entries(STATUS_META).map(([value, m]) => ({ value, label: m.label, icon: m.icon, activeClass: `${m.active} shadow-soft` }))}
+            />
+          </div>
+        )}
+      </header>
+    </>
   );
 }

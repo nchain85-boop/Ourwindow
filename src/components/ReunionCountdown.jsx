@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pencil, PlaneLanding, Trash2 } from 'lucide-react';
+import { Heart, Pencil, Plane, Trash2 } from 'lucide-react';
 import { ZONES, formatDate, formatTime, zonedCalendarDate, zonedToUtc } from '../lib/time.js';
 import Sheet from './Sheet.jsx';
 import { Button, Field, Segmented, inputClass } from './ui.jsx';
@@ -10,15 +10,6 @@ function parseLocal(date, time, zoneId) {
   const [hour, minute] = (time || '00:00').split(':').map(Number);
   if (![year, month, day, hour, minute].every(Number.isFinite)) return null;
   return zonedToUtc({ year, month, day, hour, minute }, ZONES[zoneId].tz);
-}
-
-function Unit({ value, label }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center rounded-2xl bg-night-950/40 px-1 py-2">
-      <span className="text-2xl font-bold tabular-nums text-white sm:text-3xl">{String(value).padStart(2, '0')}</span>
-      <span className="text-[10px] uppercase tracking-widest text-white/60">{label}</span>
-    </div>
-  );
 }
 
 export default function ReunionCountdown({ reunion, now, actions }) {
@@ -33,12 +24,14 @@ export default function ReunionCountdown({ reunion, now, actions }) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="flex w-full items-center gap-3 rounded-3xl bg-gradient-to-r from-rose-500/30 via-fuchsia-500/20 to-gold-400/20 p-4 text-left ring-1 ring-rose-300/30"
+          className="flex w-full items-center gap-4 rounded-[2rem] bg-gradient-to-br from-rose-soft to-card p-5 text-left shadow-soft"
         >
-          <PlaneLanding className="text-rose-200" />
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card text-rose shadow-soft">
+            <Plane size={22} />
+          </span>
           <span>
-            <span className="block font-semibold text-white">When do we see each other next?</span>
-            <span className="text-sm text-white/70">Set a reunion date to start the countdown.</span>
+            <span className="block font-serif text-lg text-ink">When will we hold each other again?</span>
+            <span className="text-sm text-ink/60">Set your next reunion and we’ll count down every second.</span>
           </span>
         </button>
         <ReunionEditor open={editing} onClose={() => setEditing(false)} reunion={null} now={now} actions={actions} />
@@ -53,45 +46,64 @@ export default function ReunionCountdown({ reunion, now, actions }) {
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
   const progress = since && since < target ? Math.min(100, Math.max(0, ((now - since) / (target - since)) * 100)) : null;
+  const pad = (n) => String(n).padStart(2, '0');
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500/40 via-fuchsia-600/25 to-gold-400/25 p-4 ring-1 ring-rose-300/30">
+    <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-soft via-card to-card p-5 shadow-soft">
+      <Heart aria-hidden size={140} className="pointer-events-none absolute -right-8 -top-6 rotate-12 fill-rose text-rose opacity-[0.07]" />
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-widest text-rose-100/80">Next reunion</p>
-          <h2 className="truncate text-lg font-bold text-white">
-            {active.label || 'Together again'} {ZONES[active.zone].flag}
-          </h2>
-        </div>
-        <button type="button" onClick={() => setEditing(true)} className="rounded-full bg-white/10 p-2 text-white/80 hover:bg-white/20" aria-label="Edit reunion">
-          <Pencil size={16} />
+        <p className="text-sm text-ink/60">
+          {ms > 0 ? 'until we’re together again' : 'the wait is over'}
+        </p>
+        <button type="button" onClick={() => setEditing(true)} className="rounded-full bg-card p-2 text-ink/50 shadow-soft hover:text-rose" aria-label="Edit reunion">
+          <Pencil size={15} />
         </button>
       </div>
 
       {ms > 0 ? (
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          <Unit value={d} label="days" />
-          <Unit value={h} label="hrs" />
-          <Unit value={m} label="min" />
-          <Unit value={s} label="sec" />
+        <div className="mt-1 flex items-end gap-3">
+          <span className="font-serif text-[4.5rem] leading-[0.85] tabular-nums text-rose">{d}</span>
+          <div className="pb-1">
+            <div className="font-serif text-xl leading-tight text-ink">{d === 1 ? 'day' : 'days'}</div>
+            <div className="text-sm tabular-nums text-ink/60">
+              {pad(h)}h {pad(m)}m {pad(s)}s
+            </div>
+          </div>
         </div>
       ) : (
-        <p className="mt-3 rounded-2xl bg-night-950/40 p-4 text-center text-xl font-bold text-white">Together at last! 🎉💞</p>
+        <p className="mt-2 font-serif text-3xl text-rose">Together at last 💞</p>
       )}
+
+      <p className="mt-3 font-serif text-lg text-ink">
+        {active.label || 'Our next reunion'} <span aria-hidden>{ZONES[active.zone].flag}</span>
+      </p>
+      <p className="text-xs text-ink/50">
+        {formatDate(target, ZONES.uk.tz)} {formatTime(target, ZONES.uk.tz)} in the UK · {formatDate(target, ZONES.cn.tz)} {formatTime(target, ZONES.cn.tz)} in China
+      </p>
 
       {progress !== null && ms > 0 && (
-        <div className="mt-3">
-          <div className="h-2 overflow-hidden rounded-full bg-night-950/50">
-            <div className="h-full rounded-full bg-gradient-to-r from-rose-300 to-gold-300 transition-[width] duration-1000" style={{ width: `${progress}%` }} />
+        <div className="mt-5">
+          <div className="relative h-6">
+            <div className="absolute inset-x-2 top-1/2 h-px -translate-y-1/2 border-t-2 border-dashed border-rose/25" />
+            <div
+              className="absolute top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-rose/60"
+              style={{ left: '0.5rem', width: `calc(${progress / 2}% - 0.5rem)` }}
+            />
+            <div
+              className="absolute top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-rose/60"
+              style={{ right: '0.5rem', width: `calc(${progress / 2}% - 0.5rem)` }}
+            />
+            <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg transition-all duration-1000" style={{ left: `${Math.max(4, progress / 2)}%` }}>
+              {ZONES.uk.flag}
+            </span>
+            <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg transition-all duration-1000" style={{ left: `${Math.min(96, 100 - progress / 2)}%` }}>
+              {ZONES.cn.flag}
+            </span>
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm text-rose">♥</span>
           </div>
-          <p className="mt-1 text-right text-[11px] text-white/60">{progress.toFixed(1)}% of the way there</p>
+          <p className="mt-1 text-center text-xs text-ink/50">{progress.toFixed(1)}% of the way back to each other</p>
         </div>
       )}
-
-      <p className="mt-2 text-xs text-white/70">
-        {ZONES.uk.flag} {formatDate(target, ZONES.uk.tz)} {formatTime(target, ZONES.uk.tz)} · {ZONES.cn.flag} {formatDate(target, ZONES.cn.tz)}{' '}
-        {formatTime(target, ZONES.cn.tz)}
-      </p>
       <ReunionEditor open={editing} onClose={() => setEditing(false)} reunion={active} now={now} actions={actions} />
     </section>
   );
@@ -140,7 +152,7 @@ function ReunionEditor({ open, onClose, reunion, now, actions }) {
           <input type="date" className={inputClass} value={form.since} onChange={set('since')} />
         </Field>
         {preview && (
-          <p className="rounded-2xl bg-white/5 p-3 text-xs text-white/70">
+          <p className="rounded-2xl bg-mist p-3 text-xs text-ink/70">
             {ZONES.uk.flag} {formatDate(preview, ZONES.uk.tz, { long: true })} {formatTime(preview, ZONES.uk.tz)}
             <br />
             {ZONES.cn.flag} {formatDate(preview, ZONES.cn.tz, { long: true })} {formatTime(preview, ZONES.cn.tz)}
@@ -160,7 +172,7 @@ function ReunionEditor({ open, onClose, reunion, now, actions }) {
             </Button>
           )}
           <Button
-            variant="rose"
+            variant="primary"
             className="flex-1"
             disabled={!preview}
             onClick={() => {

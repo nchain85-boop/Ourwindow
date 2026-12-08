@@ -1,6 +1,6 @@
 // OurWindow service worker — offline app shell. No third-party code.
 // Paths are relative to this file, so it works at "/" and under a sub-path (GitHub Pages).
-const CACHE = 'ourwindow-v2';
+const CACHE = 'ourwindow-v3';
 const BASE = new URL('./', self.location).href;
 const INDEX = new URL('index.html', BASE).href;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(

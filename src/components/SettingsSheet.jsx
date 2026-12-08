@@ -13,7 +13,7 @@ function HourSelect({ value, onChange }) {
   return (
     <select className={inputClass} value={value} onChange={(e) => onChange(Number(e.target.value))}>
       {HOURS.map((h) => (
-        <option key={h} value={h} className="bg-night-900">
+        <option key={h} value={h} className="bg-card text-ink">
           {hh(h)}
         </option>
       ))}
@@ -45,11 +45,11 @@ export default function SettingsSheet({ open, onClose, profile, settings, sync, 
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={profile.me ? 'Room & settings' : 'Welcome to OurWindow 💞'}>
+    <Sheet open={open} onClose={onClose} title={profile.me ? 'Our room' : 'Welcome to OurWindow 💞'}>
       <div className="space-y-6 pb-2">
         {/* who am I */}
         <div>
-          <Field label="Which side of the window are you?">
+          <Field label="Which side of the window are you on?">
             <Segmented
               value={profile.me}
               onChange={actions.setMe}
@@ -59,7 +59,7 @@ export default function SettingsSheet({ open, onClose, profile, settings, sync, 
               ]}
             />
           </Field>
-          <p className="mt-1 text-xs text-white/40">Saved on this device only.</p>
+          <p className="mt-1 text-xs text-ink/45">Saved on this device only.</p>
         </div>
 
         {/* names */}
@@ -80,55 +80,55 @@ export default function SettingsSheet({ open, onClose, profile, settings, sync, 
 
         {/* awake hours */}
         <div>
-          <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Usual awake hours (local time)</h3>
+          <h3 className="mb-2 text-sm font-medium text-ink/70">When are you usually awake?</h3>
           <div className="space-y-2">
             {['uk', 'cn'].map((z) => (
               <div key={z} className="grid grid-cols-[2rem_1fr_auto_1fr] items-center gap-2">
                 <span className="text-lg">{ZONES[z].flag}</span>
                 <HourSelect value={settings.awake[z].wake} onChange={(wake) => actions.updateSettings({ awake: { [z]: { wake } } })} />
-                <span className="text-xs text-white/40">to</span>
+                <span className="text-xs text-ink/45">to</span>
                 <HourSelect value={settings.awake[z].sleep} onChange={(sleep) => actions.updateSettings({ awake: { [z]: { sleep } } })} />
               </div>
             ))}
           </div>
-          <p className="mt-1 text-xs text-white/40">Golden windows are where both of you are awake.</p>
+          <p className="mt-1 text-xs text-ink/45">Golden hours are when you’re both awake. Times are local to each of you.</p>
         </div>
 
         {/* room */}
-        <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-            <KeyRound size={16} className="text-gold-300" /> Shared room
+        <div className="rounded-[1.75rem] bg-gradient-to-br from-rose-soft to-mist/60 p-5">
+          <h3 className="flex items-center gap-2 font-serif text-lg text-ink">
+            <KeyRound size={16} className="text-rose" /> Our shared room
           </h3>
           {isValidPin(pin) ? (
             <>
               <div className="mt-3 text-center">
-                <div className="text-xs uppercase tracking-widest text-white/50">Room PIN</div>
-                <div className="mt-1 font-mono text-4xl font-bold tracking-[0.2em] text-gold-200">{formatPin(pin)}</div>
+                <div className="text-xs text-ink/55">Your room PIN</div>
+                <div className="mt-1 font-serif text-5xl tracking-[0.15em] tabular-nums text-rose">{formatPin(pin)}</div>
                 <div className="mt-2 flex items-center justify-center gap-1.5 text-xs">
                   {sync.state === 'online' ? (
-                    <span className="flex items-center gap-1 text-emerald-300">
+                    <span className="flex items-center gap-1 text-leaf">
                       <Cloud size={14} /> Live sync on
                     </span>
                   ) : sync.state === 'noserver' ? (
-                    <span className="flex items-center gap-1 text-white/60">
+                    <span className="flex items-center gap-1 text-ink/60">
                       <Share2 size={14} /> Link mode — no sync server on this site
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-white/50">
-                      <CloudOff size={14} /> {sync.state === 'syncing' ? 'Connecting…' : `Sync server unreachable${sync.error ? ` (${sync.error})` : ''}`}
+                    <span className="flex items-center gap-1 text-ink/55">
+                      <CloudOff size={14} /> {sync.state === 'syncing' ? 'Connecting…' : `Can’t reach the sync server${sync.error ? ` (${sync.error})` : ''}`}
                     </span>
                   )}
-                  <button type="button" onClick={syncNow} className="rounded-full p-1 text-white/60 hover:bg-white/10" aria-label="Sync now">
+                  <button type="button" onClick={syncNow} className="rounded-full p-1 text-ink/50 hover:bg-card" aria-label="Sync now">
                     <RefreshCw size={14} />
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-xs text-white/50">
+              <p className="mt-3 text-xs text-ink/55">
                 Enter this PIN on your partner’s phone. With no sync server, use the <Share2 size={11} className="inline" /> share buttons to send plans as links (works over WeChat).
               </p>
               <div className="mt-3 flex gap-2">
                 <Button className="flex-1" onClick={invite}>
-                  <Share2 size={16} /> Invite partner
+                  <Share2 size={16} /> Invite my love
                 </Button>
                 <Button variant="danger" onClick={() => actions.setPin(null)} aria-label="Leave room">
                   <LogOut size={16} />
@@ -137,9 +137,9 @@ export default function SettingsSheet({ open, onClose, profile, settings, sync, 
             </>
           ) : (
             <>
-              <p className="mt-2 text-xs text-white/60">Create a room on one phone, then join with the same 6-digit PIN on the other.</p>
+              <p className="mt-2 text-xs text-ink/60">Create a room on one phone, then enter the same 6-digit PIN on the other — and your windows are joined.</p>
               <Button className="mt-3 w-full" onClick={() => actions.setPin(generatePin())}>
-                <Sparkles size={16} /> Create a new room
+                <Sparkles size={16} /> Create our room
               </Button>
               <div className="mt-3 flex gap-2">
                 <input
@@ -159,8 +159,8 @@ export default function SettingsSheet({ open, onClose, profile, settings, sync, 
           )}
         </div>
 
-        <details className="text-sm text-white/60">
-          <summary className="cursor-pointer select-none text-xs uppercase tracking-wide text-white/40">Advanced: sync server</summary>
+        <details className="text-sm text-ink/60">
+          <summary className="cursor-pointer select-none text-xs text-ink/45">Advanced: sync server</summary>
           <div className="mt-2">
             <Field label="Server URL" hint="Leave blank to use this site's own /api (see README). Must be reachable from both the UK and China.">
               <input

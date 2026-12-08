@@ -2,9 +2,9 @@ import { BedDouble, Briefcase, Smile } from 'lucide-react';
 import { getZonedParts, isAwakeHour, ZONES } from './time.js';
 
 export const STATUS_META = {
-  free: { label: 'Awake & Free', short: 'Free', icon: Smile, dot: 'bg-emerald-400', chip: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/30', active: 'bg-emerald-400 text-night-950' },
-  busy: { label: 'Busy', short: 'Busy', icon: Briefcase, dot: 'bg-amber-400', chip: 'bg-amber-400/15 text-amber-200 ring-amber-400/30', active: 'bg-amber-400 text-night-950' },
-  sleeping: { label: 'Sleeping', short: 'Asleep', icon: BedDouble, dot: 'bg-indigo-400', chip: 'bg-indigo-400/15 text-indigo-200 ring-indigo-400/30', active: 'bg-indigo-400 text-night-950' },
+  free: { label: 'Awake & Free', short: 'free', icon: Smile, dot: 'bg-leaf', chip: 'bg-leaf/12 text-leaf', active: 'bg-leaf text-card' },
+  busy: { label: 'Busy', short: 'busy', icon: Briefcase, dot: 'bg-amber', chip: 'bg-amber/12 text-amber', active: 'bg-amber text-card' },
+  sleeping: { label: 'Sleeping', short: 'asleep', icon: BedDouble, dot: 'bg-lilac', chip: 'bg-lilac/12 text-lilac', active: 'bg-lilac text-card' },
 };
 
 const STALE_MS = 10 * 3_600_000;

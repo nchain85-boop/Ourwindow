@@ -158,12 +158,12 @@ export function partOfDay(hour) {
 }
 
 export const SLOT_KINDS = {
-  'golden-am': { label: 'Golden Morning', detail: 'UK morning · China late afternoon', emoji: '☕' },
-  'golden-pm': { label: 'Golden Evening', detail: 'UK afternoon · China evening', emoji: '🌇' },
-  overlap: { label: 'Both awake', detail: 'You are both up', emoji: '💬' },
-  'uk-only': { label: 'China asleep', detail: 'Only the UK is awake', emoji: '🌙' },
-  'cn-only': { label: 'UK asleep', detail: 'Only China is awake', emoji: '🌙' },
-  sleep: { label: 'Both asleep', detail: 'Sweet dreams', emoji: '😴' },
+  'golden-am': { label: 'Coffee & tea hours', detail: 'UK morning · China late afternoon', emoji: '☕' },
+  'golden-pm': { label: 'Evenings together', detail: 'UK afternoon · China evening', emoji: '🌇' },
+  overlap: { label: 'Both awake', detail: 'You’re both up', emoji: '💬' },
+  'uk-only': { label: 'China is sleeping', detail: 'Only the UK is awake', emoji: '🌙' },
+  'cn-only': { label: 'UK is sleeping', detail: 'Only China is awake', emoji: '🌙' },
+  sleep: { label: 'Both dreaming', detail: 'Sweet dreams, both of you', emoji: '😴' },
 };
 
 /** Classify an instant using each person's awake hours. */

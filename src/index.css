@@ -1,52 +1,100 @@
 @import "tailwindcss";
 
-/* System fonts only — no webfont CDNs (see CLAUDE.md). Includes CJK system fonts. */
+/*
+ * OurWindow — warm "keepsake" theme.
+ * System fonts only (see CLAUDE.md): serif for feelings, sans for details. Includes CJK system fonts.
+ * Colours are semantic tokens; the dark palette (plum night + candlelight) swaps in automatically.
+ */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji";
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Songti SC", "STSong",
+    "Noto Serif CJK SC", "SimSun", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-night-950: #0b0b1a;
-  --color-night-900: #14142b;
-  --color-night-800: #1e1e3d;
-  --color-gold-100: #fff5d6;
-  --color-gold-200: #ffe9a8;
-  --color-gold-300: #ffd66b;
-  --color-gold-400: #fbbf24;
+  --color-paper: #fbf3ec;
+  --color-card: #fffaf5;
+  --color-mist: #f6e8e0;
+  --color-line: #ecd9cf;
+  --color-ink: #3d2535;
+  --color-rose: #d94f76;
+  --color-rose-soft: #fbdde5;
+  --color-peach: #f4a07a;
+  --color-gold: #eeb348;
+  --color-dusk: #e36d8d;
+  --color-awake: #c3dee6;
+  --color-sleep: #ddd5ea;
+  --color-leaf: #4f9e7d;
+  --color-amber: #c98a1b;
+  --color-lilac: #7b6bb0;
 
-  --animate-sheet: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-soft: 0 1px 2px rgb(93 45 60 / 0.05), 0 8px 24px -8px rgb(93 45 60 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(93 45 60 / 0.06), 0 18px 40px -12px rgb(93 45 60 / 0.3);
+
+  --animate-sheet: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-fade: fade-in 200ms ease-out;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-beat: beat 1.6s ease-in-out infinite;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
 }
 
-@keyframes sheet-in {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #1b1220;
+    --color-card: #251a2b;
+    --color-mist: #2f2236;
+    --color-line: #3d2d44;
+    --color-ink: #f7e9e3;
+    --color-rose: #ff7d9c;
+    --color-rose-soft: #4a2537;
+    --color-peach: #f5a988;
+    --color-gold: #f3c46e;
+    --color-dusk: #f08aa4;
+    --color-awake: #2e4a57;
+    --color-sleep: #2f2845;
+    --color-leaf: #7fd0ab;
+    --color-amber: #f2c46d;
+    --color-lilac: #b9a9f0;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  }
 }
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+
+@keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.3; } }
 
 html {
-  background: var(--color-night-950);
-  color-scheme: dark;
+  background: var(--color-paper);
+  color-scheme: light dark;
   -webkit-tap-highlight-color: transparent;
 }
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(60rem 30rem at 10% -10%, rgb(244 63 94 / 0.12), transparent 60%),
-    radial-gradient(50rem 30rem at 110% 10%, rgb(251 191 36 / 0.10), transparent 60%),
-    var(--color-night-950);
+    radial-gradient(40rem 26rem at -10% -5%, color-mix(in oklab, var(--color-rose) 14%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 115% 20%, color-mix(in oklab, var(--color-peach) 16%, transparent), transparent 70%),
+    radial-gradient(30rem 30rem at 50% 110%, color-mix(in oklab, var(--color-gold) 10%, transparent), transparent 70%),
+    var(--color-paper);
   background-attachment: fixed;
-  @apply font-sans text-white antialiased;
+  @apply font-sans text-ink antialiased;
 }
 button { cursor: pointer; }
+::selection { background: var(--color-rose-soft); }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
+/* Postcard edge for mini-date cards */
+.postcard {
+  background:
+    repeating-linear-gradient(135deg, var(--color-rose) 0 8px, transparent 8px 16px, var(--color-peach) 16px 24px, transparent 24px 32px)
+      top / 100% 4px no-repeat,
+    var(--color-card);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
 }

@@ -18,16 +18,16 @@ export default function Sheet({ open, onClose, title, children }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Close" className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade" onClick={onClose} />
-      <div className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-night-900 ring-1 ring-white/10 shadow-2xl animate-sheet pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-night-900/95 backdrop-blur px-5 pt-4 pb-3">
-          <div className="mx-auto absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-white/20 sm:hidden" />
-          <h2 className="text-lg font-semibold text-white">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Close">
-            <X size={20} />
+      <button type="button" aria-label="Close" className="absolute inset-0 animate-fade bg-ink/35 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="relative max-h-[92dvh] w-full max-w-lg animate-sheet overflow-y-auto rounded-t-[2rem] bg-card pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lift sm:rounded-[2rem]">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-card/95 px-6 pb-3 pt-5 backdrop-blur">
+          <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" />
+          <h2 className="font-serif text-xl text-ink">{title}</h2>
+          <button type="button" onClick={onClose} className="rounded-full bg-mist p-2 text-ink/60 hover:text-ink" aria-label="Close">
+            <X size={18} />
           </button>
         </div>
-        <div className="px-5">{children}</div>
+        <div className="px-6">{children}</div>
       </div>
     </div>
   );

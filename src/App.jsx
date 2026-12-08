@@ -66,12 +66,12 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <main className="mt-3 space-y-4">
+      <main className="mt-6 space-y-5">
         <ReunionCountdown reunion={doc.reunion} now={now} actions={actions} />
         <OverlapTimeline now={now} me={me} settings={settings} proposals={proposals} onSelectSlot={setSlot} />
         <ProposalList proposals={proposals} now={now} me={me} settings={settings} pin={profile.pin} actions={actions} onNew={proposeNext} onToast={showToast} />
-        <footer className="pb-4 pt-2 text-center text-xs text-white/30">
-          Made with love for two time zones · times follow Europe/London &amp; Asia/Shanghai automatically
+        <footer className="pb-4 pt-2 text-center font-serif text-sm italic text-ink/40">
+          Two windows, one sky. ♥
         </footer>
       </main>
 
@@ -84,7 +84,7 @@ export default function App() {
         proposalsHere={proposalsInSlot}
         onPropose={(p) => {
           actions.addProposal(p);
-          showToast(isValidPin(profile.pin) ? 'Proposal sent 💌' : 'Saved — create a room or share it as a link');
+          showToast(isValidPin(profile.pin) ? 'Sent with love 💌' : 'Saved — create a room or share it as a link');
         }}
         onNeedProfile={() => {
           setSlot(null);
@@ -104,7 +104,7 @@ export default function App() {
       />
 
       {toast && (
-        <div key={toast.id} role="status" className="fixed inset-x-0 bottom-6 z-[60] mx-auto w-fit max-w-[90vw] rounded-full bg-white px-4 py-2 text-sm font-medium text-night-950 shadow-xl animate-sheet">
+        <div key={toast.id} role="status" className="fixed inset-x-0 bottom-6 z-[60] mx-auto w-fit max-w-[90vw] animate-sheet rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-card shadow-lift">
           {toast.msg}
         </div>
       )}
