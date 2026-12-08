@@ -116,7 +116,7 @@ function ReunionEditor({ open, onClose, reunion, now, actions }) {
     <Sheet open={open} onClose={onClose} title="Our next reunion">
       <div className="space-y-4 pb-2">
         <Field label="What's the occasion?">
-          <input className={inputClass} placeholder="e.g. Christmas in London" maxLength={60} value={form.label} onChange={set('label')} />
+          <input className={inputClass} placeholder="e.g. Christmas in Preston" maxLength={60} value={form.label} onChange={set('label')} />
         </Field>
         <Field label="Where are we meeting?" hint="The date & time below are local to this place.">
           <Segmented

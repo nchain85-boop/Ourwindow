@@ -3,8 +3,9 @@
 // from IANA identifiers via Intl.DateTimeFormat, so UK GMT <-> BST switches automatically.
 
 export const ZONES = {
-  uk: { id: 'uk', tz: 'Europe/London', country: 'UK', city: 'London', flag: '🇬🇧' },
-  cn: { id: 'cn', tz: 'Asia/Shanghai', country: 'China', city: 'Shanghai', flag: '🇨🇳' },
+  uk: { id: 'uk', tz: 'Europe/London', country: 'UK', city: 'Preston', flag: '🇬🇧' },
+  // Beijing shares the Asia/Shanghai IANA zone (all of mainland China uses it).
+  cn: { id: 'cn', tz: 'Asia/Shanghai', country: 'China', city: 'Beijing', flag: '🇨🇳' },
 };
 export const ZONE_IDS = ['uk', 'cn'];
 export const other = (id) => (id === 'uk' ? 'cn' : 'uk');
